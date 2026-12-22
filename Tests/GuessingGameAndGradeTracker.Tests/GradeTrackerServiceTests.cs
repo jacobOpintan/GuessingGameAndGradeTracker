@@ -1,7 +1,7 @@
 
 using GradeTracker;
 
-namespace ConsoleApplications.Tests;
+namespace GuessingGameAndGradeTracker.Tests;
 
 public class GradeTrackerServiceTests
 {

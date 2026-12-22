@@ -1,7 +1,7 @@
 
 using GradeTracker;
 
-namespace ConsoleApplications.Tests;
+namespace GuessingGameAndGradeTracker.Tests;
 
 public class GradeCalculatorTests
 {
@@ -63,36 +63,112 @@ public class GradeCalculatorTests
         Assert.Equal(expectedGrade, result);
     }
 
+    [Theory]
+    [InlineData(100, "A")]
+    [InlineData(80, "A")]
+    [InlineData(79.99, "B")]
+    [InlineData(70, "B")]
+    [InlineData(69.99, "C")]
+    [InlineData(60, "C")]
+    [InlineData(59.99, "D")]
+    [InlineData(50, "D")]
+    [InlineData(49.99, "F")]
+    [InlineData(0, "F")]
+    public void GetGrade_WithBoundaryScores_ReturnsCorrectGrade(
+        decimal score,
+        string expectedGrade)
+    {
+        // Act
+        string result = _calculator.GetGrade(score);
+
+        // Assert
+        Assert.Equal(expectedGrade, result);
+    }
+
     [Fact]
-    public void CalculateAverage_WithEmptyArray_ThrowsException()
+    public void CalculateAverage_WithEmptyArray_ThrowsArgumentException()
     {
         // Arrange
         decimal[] scores = [];
 
         // Act & Assert
         Assert.Throws<ArgumentException>(
-            () => _calculator.CalculateAverage(scores)
-        );
+            () => _calculator.CalculateAverage(scores));
     }
 
     [Fact]
-    public void CalculateAverage_WithOutOfRangeScore_ThrowsException()
+    public void GetHighestScore_WithEmptyArray_ThrowsArgumentException()
+    {
+        // Arrange
+        decimal[] scores = [];
+
+        // Act & Assert
+        Assert.Throws<ArgumentException>(
+            () => _calculator.GetHighestScore(scores));
+    }
+
+    [Fact]
+    public void GetLowestScore_WithEmptyArray_ThrowsArgumentException()
+    {
+        // Arrange
+        decimal[] scores = [];
+
+        // Act & Assert
+        Assert.Throws<ArgumentException>(
+            () => _calculator.GetLowestScore(scores));
+    }
+
+    [Fact]
+    public void CalculateAverage_WithNullArray_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(
+            () => _calculator.CalculateAverage(null!));
+    }
+
+    [Fact]
+    public void GetHighestScore_WithNullArray_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(
+            () => _calculator.GetHighestScore(null!));
+    }
+
+    [Fact]
+    public void GetLowestScore_WithNullArray_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(
+            () => _calculator.GetLowestScore(null!));
+    }
+
+    [Fact]
+    public void CalculateAverage_WithOutOfRangeScore_ThrowsArgumentOutOfRangeException()
     {
         // Arrange
         decimal[] scores = { 75, 105, 65 };
 
         // Act & Assert
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => _calculator.CalculateAverage(scores)
-        );
+            () => _calculator.CalculateAverage(scores));
     }
 
     [Fact]
-    public void GetGrade_WithOutOfRangeScore_ThrowsException()
+    public void GetGrade_WithOutOfRangeScore_ThrowsArgumentOutOfRangeException()
     {
         // Act & Assert
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => _calculator.GetGrade(110)
-        );
+            () => _calculator.GetGrade(110));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(101)]
+    public void GetGrade_WithInvalidScore_ThrowsArgumentOutOfRangeException(
+        decimal score)
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => _calculator.GetGrade(score));
     }
 }

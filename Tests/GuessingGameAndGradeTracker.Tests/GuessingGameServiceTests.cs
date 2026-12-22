@@ -1,7 +1,7 @@
 
 using GuessingGame;
 
-namespace ConsoleApplications.Tests;
+namespace GuessingGameAndGradeTracker.Tests;
 
 public class GuessingGameServiceTests
 {
@@ -17,6 +17,7 @@ public class GuessingGameServiceTests
         // Assert
         Assert.Equal(GuessResult.Correct, result);
         Assert.True(service.HasGuessedCorrectly);
+        Assert.Equal(6, service.AttemptsRemaining);
     }
 
     [Fact]
@@ -45,14 +46,17 @@ public class GuessingGameServiceTests
         Assert.Equal(GuessResult.TooHigh, result);
     }
 
-    [Fact]
-    public void MakeGuess_WhenGuessIsOutsideRange_ReturnsInvalidGuess()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(101)]
+    public void MakeGuess_WhenGuessIsOutsideRange_ReturnsInvalidGuess(
+        int guess)
     {
         // Arrange
         GuessingGameService service = new(50);
 
         // Act
-        GuessResult result = service.MakeGuess(150);
+        GuessResult result = service.MakeGuess(guess);
 
         // Assert
         Assert.Equal(GuessResult.InvalidGuess, result);
@@ -86,5 +90,101 @@ public class GuessingGameServiceTests
 
         // Assert
         Assert.Equal(6, service.AttemptsRemaining);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(101)]
+    public void Constructor_WithInvalidSecretNumber_ThrowsArgumentOutOfRangeException(
+        int secretNumber)
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new GuessingGameService(secretNumber));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Constructor_WithInvalidMaximumAttempts_ThrowsArgumentOutOfRangeException(
+        int maxAttempts)
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new GuessingGameService(50, maxAttempts));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public void Constructor_WithBoundarySecretNumber_CreatesGameSuccessfully(
+        int secretNumber)
+    {
+        // Act
+        GuessingGameService service = new(secretNumber);
+
+        // Assert
+        Assert.Equal(7, service.AttemptsRemaining);
+        Assert.False(service.HasGuessedCorrectly);
+    }
+
+    [Fact]
+    public void MakeGuess_WhenCorrectGuessIsMadeOnFinalAttempt_WinsGame()
+    {
+        // Arrange
+        GuessingGameService service = new(50, 2);
+
+        // Act
+        service.MakeGuess(30);
+        GuessResult result = service.MakeGuess(50);
+
+        // Assert
+        Assert.Equal(GuessResult.Correct, result);
+        Assert.True(service.HasGuessedCorrectly);
+        Assert.Equal(0, service.AttemptsRemaining);
+    }
+
+    [Fact]
+    public void MakeGuess_AfterCorrectGuess_ReturnsNoAttemptsRemaining()
+    {
+        // Arrange
+        GuessingGameService service = new(50);
+        service.MakeGuess(50);
+
+        // Act
+        GuessResult result = service.MakeGuess(30);
+
+        // Assert
+        Assert.Equal(GuessResult.NoAttemptsRemaining, result);
+        Assert.True(service.HasGuessedCorrectly);
+    }
+
+    [Fact]
+    public void MakeGuess_WhenNoAttemptsRemain_DoesNotChangeAttemptCount()
+    {
+        // Arrange
+        GuessingGameService service = new(50, 1);
+        service.MakeGuess(30);
+
+        // Act
+        GuessResult result = service.MakeGuess(70);
+
+        // Assert
+        Assert.Equal(GuessResult.NoAttemptsRemaining, result);
+        Assert.Equal(0, service.AttemptsRemaining);
+    }
+
+    [Fact]
+    public void MakeGuess_WhenGuessIsInvalid_DoesNotChangeGameState()
+    {
+        // Arrange
+        GuessingGameService service = new(50);
+
+        // Act
+        service.MakeGuess(150);
+
+        // Assert
+        Assert.False(service.HasGuessedCorrectly);
+        Assert.Equal(7, service.AttemptsRemaining);
     }
 }
