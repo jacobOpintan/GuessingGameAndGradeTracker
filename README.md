@@ -17,6 +17,7 @@ A number guessing game in which the user tries to guess a randomly generated num
 - Validates user input.
 - Displays a success message when the correct number is guessed.
 - Reveals the secret number when the user runs out of attempts.
+- Provides a repeating menu that allows users to play multiple rounds or quit.
 
 ### 2. Grade Tracker
 
@@ -24,13 +25,14 @@ A console application for recording student names and scores and displaying thei
 
 **Features**
 - Adds student names and scores.
-- Stores student records in memory.
+- Stores student names and scores in arrays during the application session.
 - Validates student names and scores.
 - Displays each student's score and corresponding grade.
 - Calculates the class average.
 - Identifies the highest and lowest scores.
 - Enforces a maximum capacity of 100 students.
 - Provides a repeating menu until the user chooses to exit.
+
 
 **Grading scale**
 
@@ -102,7 +104,7 @@ cd GuessingGameAndGradeTracker
 ### Build the solution
 
 ```bash
-dotnet build
+dotnet build GuessingGameAndGradeTracker.sln
 ```
 
 ### Run the Guessing Game
@@ -124,13 +126,13 @@ The solution uses xUnit to test the application's business logic independently o
 Run the complete test suite from the repository root:
 
 ```bash
-dotnet test
+dotnet test GuessingGameAndGradeTracker.sln
 ```
 
 To run tests with detailed output:
 
 ```bash
-dotnet test --verbosity normal
+dotnet test GuessingGameAndGradeTracker.sln --verbosity normal
 ```
 
 The automated tests cover:
@@ -144,7 +146,7 @@ The automated tests cover:
 - Class statistics.
 - Invalid, empty, and null input handling.
 
-The latest successful test run completed with 59 passing tests and zero failures.
+The latest successful test run completed with 62 passing tests and zero failures.
 
 For a detailed breakdown of tested and untested areas, see [TEST_COVERAGE.md](TEST_COVERAGE.md).
 
