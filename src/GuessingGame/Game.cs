@@ -1,3 +1,4 @@
+
 using System;
 
 namespace GuessingGame;
@@ -6,15 +7,64 @@ public class Game
 {
     private readonly Random _random = new();
 
-    private const int MinimumNumber = 1;
-    private const int MaximumNumber = 100;
     private const int MaximumAttempts = 7;
 
     public void Start()
     {
+        bool isRunning = true;
+
+        while (isRunning)
+        {
+            DisplayMenu();
+
+            Console.Write("Select an option: ");
+            string? input = Console.ReadLine();
+
+            if (input is null)
+            {
+                Console.WriteLine("\nInput stream closed. Goodbye!");
+                break;
+            }
+
+            if (!int.TryParse(input, out int option))
+            {
+                Console.WriteLine("Invalid input. Enter 1 or 2.");
+                continue;
+            }
+
+            switch (option)
+            {
+                case 1:
+                    PlayRound();
+                    break;
+
+                case 2:
+                    isRunning = false;
+                    Console.WriteLine("Thank you for playing!");
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid option. Select 1 or 2.");
+                    break;
+            }
+        }
+    }
+
+    private void DisplayMenu()
+    {
+        Console.WriteLine("\n================================");
+        Console.WriteLine("       NUMBER GUESSING GAME");
+        Console.WriteLine("================================");
+        Console.WriteLine("1. Play Game");
+        Console.WriteLine("2. Quit");
+        Console.WriteLine("================================");
+    }
+
+    private void PlayRound()
+    {
         int secretNumber = _random.Next(
-            MinimumNumber,
-            MaximumNumber + 1
+            GuessingGameService.MinimumNumber,
+            GuessingGameService.MaximumNumber + 1
         );
 
         GuessingGameService gameService = new(
@@ -37,51 +87,53 @@ public class Game
             DisplayGuessResult(result, gameService.AttemptsRemaining);
         }
 
-        DisplayFinalResult(gameService,secretNumber);
+        DisplayFinalResult(gameService, secretNumber);
     }
 
     private void DisplayWelcomeMessage()
     {
-        Console.WriteLine("==============================");
-        Console.WriteLine("      NUMBER GUESSING GAME");
-        Console.WriteLine("==============================");
+        Console.WriteLine("\nGuess a number between " +
+            $"{GuessingGameService.MinimumNumber} and " +
+            $"{GuessingGameService.MaximumNumber}.");
 
-        Console.WriteLine("Guess a number between 1 and 100.");
         Console.WriteLine($"You have {MaximumAttempts} attempts.");
     }
 
-    
-private bool TryGetValidGuess(out int guess)
-{
-    guess = 0;
-
-    while (true)
+    private bool TryGetValidGuess(out int guess)
     {
-        Console.Write("Enter your guess (1-100): ");
+        guess = 0;
 
-        string? input = Console.ReadLine();
-
-        if (input is null)
+        while (true)
         {
-            Console.WriteLine("\nInput stream closed.");
-            return false;
-        }
+            Console.Write($"Enter your guess ({GuessingGameService.MinimumNumber}-" + $"{GuessingGameService.MaximumNumber}): ");
 
-        if (!int.TryParse(input, out guess))
-        {
-            Console.WriteLine("Invalid input. Enter a number.");
-            continue;
-        }
+            string? input = Console.ReadLine();
 
-        if (guess < 1 || guess > 100)
-        {
-            Console.WriteLine("Guess must be between 1 and 100.");
-            continue;
-        }
+            if (input is null)
+            {
+                Console.WriteLine("\nInput stream closed.");
+                return false;
+            }
 
-        return true;
+            if (!int.TryParse(input, out guess))
+            {
+                Console.WriteLine("Invalid input. Enter a number.");
+                continue;
+            }
+
+            if (guess < GuessingGameService.MinimumNumber ||
+                guess > GuessingGameService.MaximumNumber)
+            {
+                Console.WriteLine("Guess must be between " +
+                    $"{GuessingGameService.MinimumNumber} and " +
+                    $"{GuessingGameService.MaximumNumber}.");
+
+                continue;
+            }
+
+            return true;
+        }
     }
-}
 
     private void DisplayGuessResult(
         GuessResult result,
@@ -90,7 +142,8 @@ private bool TryGetValidGuess(out int guess)
         switch (result)
         {
             case GuessResult.Correct:
-                Console.WriteLine("Congratulations! You guessed correctly!");
+                Console.WriteLine(
+                    "Congratulations! You guessed correctly!");
                 break;
 
             case GuessResult.TooLow:
@@ -118,14 +171,13 @@ private bool TryGetValidGuess(out int guess)
     }
 
     private void DisplayFinalResult(
-    GuessingGameService gameService,
-    int secretNumber)
+        GuessingGameService gameService,
+        int secretNumber)
     {
-    if (!gameService.HasGuessedCorrectly)
-       {
-        Console.WriteLine(
-            $"Game over! The secret number was {secretNumber}."
-        );
-       }  
+        if (!gameService.HasGuessedCorrectly)
+        {
+            Console.WriteLine(
+                $"Game over! The secret number was {secretNumber}.");
+        }
     }
 }
