@@ -12,8 +12,8 @@ public enum GuessResult
 
 public class GuessingGameService
 {
-    private const int MinimumNumber = 1;
-    private const int MaximumNumber = 100;
+    public const int MinimumNumber = 1;
+    public const int MaximumNumber = 100;
 
     private readonly int _secretNumber;
 

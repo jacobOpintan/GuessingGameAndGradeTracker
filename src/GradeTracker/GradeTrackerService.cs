@@ -1,19 +1,35 @@
-
 namespace GradeTracker;
 
 public class GradeTrackerService
 {
     private const int MaximumStudents = 100;
 
-    private readonly List<Student> _students = [];
+    private readonly string[] _names = new string[MaximumStudents];
+    private readonly decimal[] _scores = new decimal[MaximumStudents];
 
-    private readonly GradeCalculator _calculator ;
+    private readonly GradeCalculator _calculator;
 
-    public IReadOnlyList<Student> Students => _students.AsReadOnly();
+    private int _studentCount;
 
-    public GradeTrackerService (GradeCalculator calculator)
+    public IReadOnlyList<Student> Students
     {
-        _calculator = calculator ?? throw new ArgumentNullException(nameof(calculator));
+        get
+        {
+            Student[] students = new Student[_studentCount];
+
+            for (int i = 0; i < _studentCount; i++)
+            {
+                students[i] = new Student(_names[i], _scores[i]);
+            }
+
+            return Array.AsReadOnly(students);
+        }
+    }
+
+    public GradeTrackerService(GradeCalculator calculator)
+    {
+        _calculator = calculator
+            ?? throw new ArgumentNullException(nameof(calculator));
     }
 
     public void AddStudent(string name, decimal score)
@@ -32,31 +48,40 @@ public class GradeTrackerService
                 "Score must be between 0 and 100.");
         }
 
-        if (_students.Count >= MaximumStudents)
+        if (_studentCount >= MaximumStudents)
         {
             throw new InvalidOperationException(
                 "Student capacity has been reached.");
         }
 
-        _students.Add(new Student(name.Trim(), score));
+        _names[_studentCount] = name.Trim();
+        _scores[_studentCount] = score;
+
+        _studentCount++;
     }
 
     public decimal GetClassAverage()
     {
-        return _calculator.CalculateAverage(
-            _students.Select(student => student.Score).ToArray());
+        return _calculator.CalculateAverage(GetActiveScores());
     }
 
     public decimal GetHighestScore()
     {
-        return _calculator.GetHighestScore(
-            _students.Select(student => student.Score).ToArray());
+        return _calculator.GetHighestScore(GetActiveScores());
     }
 
     public decimal GetLowestScore()
     {
-        return _calculator.GetLowestScore(
-            _students.Select(student => student.Score).ToArray());
+        return _calculator.GetLowestScore(GetActiveScores());
+    }
+
+    private decimal[] GetActiveScores()
+    {
+        decimal[] activeScores = new decimal[_studentCount];
+
+        Array.Copy(_scores, activeScores, _studentCount);
+
+        return activeScores;
     }
 }
 

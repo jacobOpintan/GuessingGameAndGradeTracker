@@ -15,12 +15,21 @@ public class GradeTrackerApp
         {
             DisplayMenu();
 
-            int option = GetMenuOption();
+            int? option = GetMenuOption();
+            if (option is null)
+            {
+                Console.WriteLine("\nInput stream closed. Goodbye!");
+                break;
+            }
 
             switch (option)
             {
                 case 1:
-                    AddStudent();
+                    if (!AddStudent())
+                    {
+                        isRunning=false;
+                        Console.WriteLine("Input stream closed. Goodbye!");
+                    }
                     break;
 
                 case 2:
@@ -57,11 +66,16 @@ public class GradeTrackerApp
         Console.WriteLine("================================");
     }
 
-    private int GetMenuOption()
+    private int? GetMenuOption()
     {
         Console.Write("Select an option: ");
 
         string? input = Console.ReadLine();
+
+        if(input is null)
+        {
+            return null;
+        }
 
         if (int.TryParse(input, out int option))
         {
@@ -71,21 +85,25 @@ public class GradeTrackerApp
         return -1;
     }
 
-    private void AddStudent()
+    private bool AddStudent()
     {
         Console.Write("Enter student name: ");
 
         string? name = Console.ReadLine();
+        if (name is null)
+        {
+            return false;
+        }
 
         if (string.IsNullOrWhiteSpace(name))
         {
             Console.WriteLine("Student name cannot be empty.");
-            return;
+            return true;
         }
 
         if (!TryGetValidScore(out decimal score))
         {
-            return;
+            return false;
         }
 
         try
@@ -97,6 +115,7 @@ public class GradeTrackerApp
         {
             Console.WriteLine(exception.Message);
         }
+        return true;
     }
 
     private bool TryGetValidScore(out decimal score)
@@ -111,7 +130,6 @@ public class GradeTrackerApp
 
             if (input is null)
             {
-                Console.WriteLine("\nInput stream closed.");
                 return false;
             }
 

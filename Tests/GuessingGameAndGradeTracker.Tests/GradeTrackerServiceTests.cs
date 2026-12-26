@@ -166,4 +166,50 @@ public class GradeTrackerServiceTests
         Assert.Throws<ArgumentException>(
             () => service.GetClassAverage());
     }
+
+    [Fact]
+    public void GetClassAverage_WithPartiallyFilledArray_IgnoresUnusedPositions()
+    {
+        GradeTrackerService service = new(new GradeCalculator());
+
+        service.AddStudent("Student One", 60);
+        service.AddStudent("Student Two", 90);
+
+        decimal result = service.GetClassAverage();
+
+        Assert.Equal(75, result);
+    }
+    [Fact]
+    public void GetClassAverage_WithRegisteredZeroScore_IncludesZero()
+    {
+        GradeTrackerService service = new(new GradeCalculator());
+
+        service.AddStudent("Student One", 0);
+        service.AddStudent("Student Two", 80);
+
+        decimal result = service.GetClassAverage();
+
+        Assert.Equal(40, result);
+    }
+    [Fact]
+    public void Students_WithMultipleStudents_PreservesNamesAndScores()
+    {
+        GradeTrackerService service = new(new GradeCalculator());
+
+        service.AddStudent("Alice", 85);
+        service.AddStudent("John", 72);
+
+        Assert.Collection(
+            service.Students,
+            student =>
+            {
+                Assert.Equal("Alice", student.Name);
+                Assert.Equal(85, student.Score);
+            },
+            student =>
+            {
+                Assert.Equal("John", student.Name);
+                Assert.Equal(72, student.Score);
+            });
+    }
 }
